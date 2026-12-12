@@ -11,40 +11,144 @@ html {
     background-color: white;
 }
 
-/* Create a Parallax Effect */
-.bgimg {
-    height: 115%;
-    background-image: url('img/hack_serious.jpg');
-    background-attachment: fixed;
-    background-position: center 70%;
-    background-size: cover;
-    -webkit-background-size: cover;
-    -moz-background-size: cover;
-    -o-background-size: cover;
-    background-repeat: no-repeat;
+/* ---- Layered parallax hero ----
+   Every .px layer is moved by site.js at its own speed, so the photo, the avatar and
+   the name slide past each other while you scroll and the header looks like it has depth. */
+.hero {
+    position: relative;
+    height: 100vh;
+    min-height: 520px;
+    overflow: hidden;
+    background-color: #2f2a26;
 }
 
-/* Create a Parallax Effect */
-.midimg {
-    height: 300px;
+.px {
+    position: absolute;
+    will-change: transform, opacity;
+}
+
+/* Farthest layer: the photo. It is taller than the hero so it never runs out while lagging. */
+.hero-photo {
+    inset: -10% 0 -40% 0;
+}
+
+.hero-photo img {
     width: 100%;
-    background-attachment: fixed;
-    background-position: center center;
-    background-repeat: no-repeat;
-    background-size: cover;
-    -webkit-background-size: cover;
-    -moz-background-size: cover;
-    -o-background-size: cover;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    object-fit: cover;
+    object-position: center 35%;
 }
 
-.full {
+/* Darkens the bottom of the photo so the name stays readable. */
+.hero-shade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom,
+            rgba(47, 42, 38, 0) 40%,
+            rgba(47, 42, 38, 0.55) 70%,
+            rgba(47, 42, 38, 1) 100%);
+    pointer-events: none;
+}
+
+/* Nearest layer: the avatar, a white "sticker" because the drawing is black line art. */
+.hero-avatar {
+    left: 50%;
+    bottom: 120px;
+    width: 150px;
+    height: 150px;
+    margin-left: -75px;
+}
+
+.avatar-badge {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: #fff;
+    border: 4px solid #c9b69a;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    overflow: hidden;
+}
+
+/* "6, 7" hands on either side of the avatar. Hidden at the top of the page;
+   site.js fades them in and bobs them up and down as you scroll. */
+/* The pair sits --reach px from the avatar's centre along the 45° line up and to the right
+   (cos 45° = sin 45° ≈ 0.707, so it is pushed equally right and up). */
+.hands {
+    --reach: 125px;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    display: flex;
+    gap: 2px;
+    transform: translate(-50%, -50%) translate(calc(var(--reach) * 0.707), calc(var(--reach) * 0.707));
+    pointer-events: none;
+}
+
+.hand {
+    display: inline-block;
+    font-size: 52px;
+    line-height: 1;
+    opacity: 0;
+    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35));
+    will-change: transform, opacity;
+
+    transform-origin: 30% 80%;
+}
+
+.avatar-badge img {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    object-fit: cover;
+    transform: scale(1.9) translateY(3%);
+}
+
+/* Middle layer: the name. */
+.hero-title {
     left: 0;
     right: 0;
+    bottom: 40px;
+    text-align: center;
 }
 
-.black {
+/* Link buttons sit on a dark band just under the hero and scroll normally. */
+.hero-links {
     background-color: #2f2a26;
-    opacity: 0.9;
+    padding: 10px 0 24px;
+}
+
+/* ---- Photo strips between sections ----
+   The photo is taller than its frame; site.js slides it inside the frame as the strip
+   crosses the screen. Unlike background-attachment: fixed, this also works on phones. */
+.midimg {
+    position: relative;
+    height: 340px;
+    width: 100%;
+    overflow: hidden;
+}
+
+.midimg img.drift {
+    position: absolute;
+    left: 0;
+    top: -25%;
+    width: 100%;
+    height: 150%;
+    max-width: none;
+    max-height: none;
+    object-fit: cover;
+    will-change: transform;
+}
+
+/* People who ask their system for less motion get still pictures. */
+@media (prefers-reduced-motion: reduce) {
+    .px,
+    .midimg img.drift {
+        transform: none !important;
+        opacity: 1 !important;
+    }
 }
 
 .chunk {
@@ -65,15 +169,13 @@ html {
 }
 
 #hd {
-    position: absolute;
-    top: 90%;
+    margin: 0;
     color: #fff;
-    font-size: 40px;
-    text-align: center;
+    font-size: clamp(32px, 6vw, 56px);
     font-weight: bold;
-    transform: translateY(-50%);
+    letter-spacing: 0.02em;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
     font-family: 'Cantata One', serif;
-
 }
 
 .minihd {
@@ -354,28 +456,26 @@ img {
 
 
 
-@media only screen and (min-device-width: 375px) and (max-device-width: 812px) and (-webkit-min-device-pixel-ratio: 3) {
-    .bgimg {
-        background-attachment: scroll !important;
-    }
-
-    .midimg {
-        background-attachment: scroll !important;
-    }
-}
-
-/* Portrait and Landscape */
-@media only screen and (min-device-width: 768px) and (max-device-width: 1024px) and (-webkit-min-device-pixel-ratio: 2) {
-    .bgimg {
-        background-attachment: scroll !important;
-    }
-
-    .midimg {
-        background-attachment: scroll !important;
-    }
-}
-
 @media only screen and (max-width: 863px) {
+
+    .hero-avatar {
+        width: 110px;
+        height: 110px;
+        margin-left: -55px;
+        bottom: 105px;
+    }
+
+    .hands {
+        --reach: 90px;
+    }
+
+    .hand {
+        font-size: 36px;
+    }
+
+    .midimg {
+        height: 240px;
+    }
 
     /* Tighten the header buttons so five of them fit on fewer lines. */
     .content div {
