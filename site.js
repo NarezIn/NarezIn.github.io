@@ -148,6 +148,85 @@ document.addEventListener('keydown', function (event) {
     }
 });
 
+/* ---- Layered parallax ----
+ * Hero layers (.px) move by data-speed × scroll distance: 0.55 means the layer only
+ * travels 45% as fast as the page, -0.35 means 135%. Layers with data-fade dim out as
+ * the hero leaves. Photo strips (.midimg .drift) slide inside their frames as they pass. */
+(function () {
+    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var hero = document.querySelector('.hero');
+    var layers = Array.prototype.slice.call(document.querySelectorAll('.hero .px'));
+    var hands = Array.prototype.slice.call(document.querySelectorAll('.hero .hand'));
+    var strips = Array.prototype.slice.call(document.querySelectorAll('.midimg'));
+    var ticking = false;
+
+    /**
+     * Move every parallax layer to match the current scroll position.
+     *
+     * @returns {void}
+     */
+    function render() {
+        ticking = false;
+        if (reduceMotion.matches) {
+            return;
+        }
+        var viewH = window.innerHeight;
+
+        // Hero: only bother while it is on screen.
+        var heroH = hero.offsetHeight;
+        var y = Math.min(window.scrollY, heroH);
+        layers.forEach(function (layer) {
+            var speed = parseFloat(layer.dataset.speed) || 0;
+            layer.style.transform = 'translate3d(0,' + (y * speed).toFixed(1) + 'px,0)';
+            if (layer.dataset.fade) {
+                layer.style.opacity = Math.max(0, 1 - y / (heroH * 0.4)).toFixed(3);
+            }
+        });
+
+        // "6, 7" hands: appear once you start scrolling, then bob in opposite directions,
+        // one full up-and-down every ~160px of scroll. The avatar layer's fade hides them later.
+        var bob = Math.sin(y / 15) * 35;
+        // var phase = i === 0 ? 0 : 0.4;
+        // var bob = Math.sin(y / 25 + phase) * 18
+        var handsIn = Math.min(1, y / 60).toFixed(3);
+        hands.forEach(function (hand, i) {
+            var dir = i === 0 ? 1 : -1;
+            var mirror = '';
+            hand.style.opacity = handsIn;
+            // hand.style.transform = 'translateY(' + (bob * dir).toFixed(1) + 'px)' + mirror;
+
+            var tilt = (bob * dir) * 0.8;              // degrees: tips up and down as it bobs
+            // var tilt = Math.cos(y / 25) * 12 * dir;   // degrees; same 25 as your bob speed
+            var squash = 1 + Math.abs(bob) / 120;      // grows a bit at the top and bottom of each bob
+            hand.style.transform = 'translateY(' + (bob * dir).toFixed(1) + 'px) rotate(' + tilt.toFixed(1) + 'deg) scale(' + squash.toFixed(2) + ')' + mirror;
+        });
+
+        // Strips: progress runs from -1 (just entering at the bottom) to 1 (leaving at the top).
+        strips.forEach(function (strip) {
+            var rect = strip.getBoundingClientRect();
+            if (rect.bottom < 0 || rect.top > viewH) {
+                return;
+            }
+            var img = strip.querySelector('.drift');
+            var progress = (viewH / 2 - (rect.top + rect.height / 2)) / (viewH / 2 + rect.height / 2);
+            var room = (img.offsetHeight - rect.height) / 2;
+            img.style.transform = 'translate3d(0,' + (progress * room).toFixed(1) + 'px,0)';
+        });
+    }
+
+    function requestRender() {
+        if (!ticking) {
+            ticking = true;
+            requestAnimationFrame(render);
+        }
+    }
+
+    window.addEventListener('scroll', requestRender, { passive: true });
+    window.addEventListener('resize', requestRender);
+    window.addEventListener('load', requestRender);
+    render();
+})();
+
 $( document ).ready(function() {
  if ($(window).width() < 863) {
      var tests = document.getElementsByClassName('projimg');

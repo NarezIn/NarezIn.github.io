@@ -8,20 +8,35 @@
 <link href="https://fonts.googleapis.com/css?family=Montserrat:300|Source+Sans+Pro|Cantata+One" rel="stylesheet">
 
 
-<link rel="stylesheet" type="text/css" href="site.css?v=4">
+<link rel="stylesheet" type="text/css" href="site.css?v=5">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
 <body>
 
-    <div class="bgimg">
-        <div class="full black" style="position: absolute; top:80%; height:35%;">
+    <!-- Layered parallax hero: each .px layer moves at its own data-speed (see site.js).
+         Positive speeds lag behind the page (feel far away); negative ones outrun it (feel close). -->
+    <header class="hero">
+        <div class="px hero-photo" data-speed="0.55">
+            <img src="img/hack_serious.jpg" alt="">
         </div>
-        <div class="full" id="hd">
-            Zeran Ni (Simon)
+        <div class="hero-shade"></div>
+        <div class="px hero-avatar" data-speed="-0.25" data-fade="1">
+            <div class="avatar-badge">
+                <img src="img/anime_head_plain.png" alt="">
+            </div>
+            <!-- "6, 7" hands at the avatar's upper right (45° clockwise from straight up).
+                 site.js bobs them in opposite directions as you scroll. -->
+            <div class="hands" aria-hidden="true">
+                <span class="hand">🫴</span><span class="hand">🫴</span>
+            </div>
         </div>
+        <div class="px hero-title" data-speed="0.2" data-fade="1">
+            <h1 id="hd">Zeran Ni (Simon)</h1>
+        </div>
+    </header>
 
-        <div class="full" style="position: absolute; top:100%; height:40%;">
+    <div class="hero-links">
             <div class="content">
                 <div class="link link-btn" id="contact-btn">
                     <span class="link-label">contact</span>
@@ -36,7 +51,6 @@
                 <div class="link"><a href="https://www.linkedin.com/in/simon-ni/" target="_blank">LinkedIn</a></div>
                 <div class="link"><a href="https://github.com/NarezIn" target="_blank">GitHub</a></div>
             </div>
-        </div>
     </div>
 
     <div class="full">
@@ -70,7 +84,8 @@
         </div>
     </div>
 
-    <div class="midimg" style="background-image:url('img/hold_bro.jpg')">
+    <div class="midimg">
+        <img class="drift" src="img/hold_bro.jpg" alt="" loading="lazy">
     </div>
 
     <div class="chunk">
@@ -137,7 +152,8 @@
         </div>
     </div>
 
-    <div class="midimg" style="background-image:url('img/red_route.JPG'); background-position: center 60%;">
+    <div class="midimg">
+        <img class="drift" src="img/red_route_web.jpg" alt="" loading="lazy" style="object-position: center 60%;">
     </div>
 
     <div class="chunk">
@@ -326,7 +342,7 @@
     </div>
 
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-<script src="site.js?v=3"></script>
+<script src="site.js?v=4"></script>
 </body>
 
 </html>
