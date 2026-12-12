@@ -8,14 +8,58 @@
 <link href="https://fonts.googleapis.com/css?family=Montserrat:300|Source+Sans+Pro|Cantata+One" rel="stylesheet">
 
 
-<link rel="stylesheet" type="text/css" href="site.css?v=4">
+<link rel="stylesheet" type="text/css" href="site.css?v=10">
+<link rel="stylesheet" type="text/css" href="theme.css?v=5">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- <script>
+    /**
+     * Pick light or dark mode before the page is drawn, so the page never flashes
+     * white first. Dark mode is the default; a visitor who switched to light mode
+     * with the toggle button gets light mode again. theme.js handles the button itself.
+     *
+     * @returns {void}
+     */
+    (function pickInitialTheme() {
+        var saved = null;
+        try {
+            saved = localStorage.getItem('theme');
+        } catch (e) {
+            // Storage blocked (e.g. some private windows): use the default.
+        }
+        var dark = saved !== 'light';
+        if (dark) {
+            document.documentElement.classList.add('dark');
+        }
+    })();
+</script> -->
 
 <body>
-    <!-- Maybe add an always-in-the-front bright and dark toggle button at the top left corner of my website.
-     Idea: the switching should be a little bit exaggerated. when switched to dark mode, the vibe should be like disco or something. 
-     But the disco vibe slowly fades away as the viewer scrolls down.-->
+    <!-- Add an always-in-the-front light and dark toggle button at the top left corner of my website.
+     Idea: the switching between light and dark modes should be a little bit exaggerated / creative. 
+     Let's do this: when switching from dark to light mode, there could be a 1s picture or emoji of a guy adjusting his tie. By "a guy", I mean it can just be an upper body with arms and hands.
+     When switching from light to dark mode, there will be a vibe should be like disco with a disco ball dropped from the top right corner and rotating to reflect the disco light.
+     But the disco vibe slowly fades away as the viewer scrolls down.
+     
+     Even better idea, but implement later.
+     the light and dark mode toggle button can be from a shining sun at the top left corner when in light mode.
+     and it can be a hanging lamp when dark mode.
+     when in dark mode. there can be a baby cradle when the users stays in the upper part of my website.
+     but when the users scrolls down. the website can turn to the disco vibe, as described above.-->
+
+    <!-- Light/dark mode switch, pinned to the top-left corner above everything else.
+         theme.js runs it (and the tie, pajama and disco animations); theme.css styles it. -->
+    <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Switch to light mode" title="Switch to light mode">
+        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" fill="currentColor"/>
+        </svg>
+        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.5" fill="currentColor"/>
+            <path d="M12 1.5v2.5M12 20v2.5M1.5 12H4M20 12h2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"
+                  stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+    </button>
+
     <div class="bgimg">
         <div class="full black" style="position: absolute; top:80%; height:35%;">
         </div>
@@ -68,7 +112,7 @@
                     this and redirect to potpourri later), cooking, and watching <a href="https://www.fcbarcelona.com/en/">Barcelona</a>.
                 </p>
                 <p>
-                    I'm also working on side-projects that offload annoying and reptitive tasks of mine. <span style="color: white;">The UI of those projects can ususally reflect my personality or my mood back then.</span>
+                    I'm also working on side-projects that offload annoying and reptitive tasks of mine. <span class="secret-text">The UI of those projects can ususally reflect my personality or my mood back then.</span>
                 </p>
             </div>
         </div>
@@ -103,7 +147,7 @@
 
         <div class="project">
             <div class="projimg" style="width: 210px;">
-                <img src="img/jhu_cty_logo.png" alt="jhu-cty-logo" style="max-width: 250px;">
+                <img src="img/jhu_cty_logo.png" alt="jhu-cty-logo" class="logo-mono-dark" style="max-width: 250px;">
                 <span class="projimg-placeholder">Johns Hopkins University Center for Talented Youth</span>
             </div>
             <div class="projtext">
@@ -122,10 +166,10 @@
         </div>
 
         <div class="project">
-            <div class="projimg" style="width: 210px;">
+            <div class="projimg projimg-with-credit" style="width: 210px;">
                 <img src="img/computer_tutor.png" alt="nyu-cs" style="max-width: 180px;">
                 <span class="projimg-placeholder">nyu cs</span>
-                <a href="https://www.magnific.com">Photo via Magnific</a> <!-- Move this under the photo-->
+                <a href="https://www.magnific.com/free-photos-vectors/computer-tutor" class="photo-credit">Photo via Magnific</a>
             </div>
             <div class="projtext">
                 <div class="projhd">Class Tutor and Grader</div>
@@ -145,7 +189,8 @@
     <div class="midimg" style="background-image:url('img/red_route.JPG'); background-position: center 60%;">
     </div>
 
-    <div class="chunk">
+    <!-- In dark mode, theme.js drops the disco ball when this section scrolls into view. -->
+    <div class="chunk" id="projects">
         <div class="minihd">
             Projects
         </div>
@@ -207,7 +252,9 @@
             <div class="projimg" style="width: 210px;">
                 <div class="logo-link">
                     <img src="img/book_exchange_logo_raw.png" alt="book-exchange-logo" class="logo-img">
-                    <img src="img/book_exchange_logo_hover.png" alt="book-exchange-logo-hover" class="logo-img hover-v">
+                    <!-- The hover image has a colour-reversed copy for dark mode; site.css shows one or the other. -->
+                    <img src="img/book_exchange_logo_hover.png" alt="book-exchange-logo-hover" class="logo-img hover-v only-light">
+                    <img src="img/book_exchange_logo_hover_inverted.png" alt="book-exchange-logo-hover" class="logo-img hover-v only-dark">
                 </div>
             </div>
             <div class="projtext">
@@ -305,8 +352,8 @@
 
         <div class="project">
             <div class="projimg" style="width: 210px;">
-                <img src="img/weather_ml_logo.png" alt="weather-ml-logo"
-                     onerror="this.style.display='none';this.nextElementSibling.style.display='block';"> <!-- can make this a little bit larger-->
+                <img src="img/weather_ml_logo.png" class="weather-logo" alt="weather-ml-logo"
+                     onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
                 <span class="projimg-placeholder">Weather ML</span>
             </div>
             <div class="projtext">
@@ -330,7 +377,8 @@
     </div>
 
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-<script src="site.js?v=3"></script>
+<script src="site.js?v=4"></script>
+<script src="theme.js?v=7"></script>
 </body>
 
 </html>
