@@ -1,3 +1,68 @@
+/* site.css
+   Layout and colours for the whole site. Light and dark mode share these rules and
+   differ only in the colour variables below; theme.css styles the toggle button and
+   the animations that play when it is clicked. */
+
+/* Colours for light mode and dark mode. Dark mode is the default: a small script
+   in index.html's head adds the "dark" class to <html> before the first paint
+   (unless the visitor picked light mode before), and theme.js toggles it. */
+:root {
+    --page-bg: #fff;
+    --text: #000;
+    /* Experience and project cards blend into the page, in both modes. */
+    --card-bg: var(--page-bg);
+    --muted: #555;
+    --placeholder: #aaa;
+    --link: #0000ee;
+    --link-visited: #551a8b;
+    --note-bg: rgba(0, 0, 0, 0.88);
+    --note-text: #fff;
+    --photo-dim: rgba(0, 0, 0, 0);
+    /* Header band across the bottom of the big photo, holding the name and buttons. */
+    --band-bg: #fbf6ee;
+    --band-text: #2f2a26;
+    --band-border: #a8916f;
+}
+
+html.dark {
+    color-scheme: dark;
+    --page-bg: #171412;
+    --text: #ece5db;
+    --muted: #b3a899;
+    --placeholder: #7d7368;
+    --link: #9cc3ff;
+    --link-visited: #c9a7ff;
+    --note-bg: rgba(243, 237, 228, 0.96);
+    --note-text: #171412;
+    --photo-dim: rgba(0, 0, 0, 0.3);
+    --band-bg: #2f2a26;
+    --band-text: #fff;
+    --band-border: #c9b69a;
+}
+
+/* Fade between the two modes instead of snapping. */
+html,
+body,
+.project,
+.projimg,
+.projdate,
+.projdesc a,
+.projlinks a,
+.note-trigger,
+.projimg-placeholder,
+.secret-text,
+.aboutme-icon,
+.logo-mono-dark,
+.bgimg,
+.midimg,
+.black,
+#hd,
+.link,
+.link a,
+p a {
+    transition: background-color 0.6s ease, color 0.6s ease, box-shadow 0.6s ease, filter 0.6s ease;
+}
+
 html {
     scroll-behavior: smooth;
 }
@@ -8,7 +73,51 @@ html {
     min-height: 100%;
     margin: 0;
     font-family: 'Source Sans Pro', sans-serif;
-    background-color: white;
+    background-color: var(--page-bg);
+    color: var(--text);
+}
+
+/* Dims the big photos a little in dark mode. An inset shadow sits above the
+   background image but below the content, and unlike a filter it does not break
+   background-attachment: fixed. */
+.bgimg,
+.midimg {
+    box-shadow: inset 0 0 0 100vmax var(--photo-dim);
+}
+
+/* Links in the About Me text and photo credits. The light-mode values are the
+   browser's own defaults, so only dark mode looks different. */
+p a,
+.projimg > a {
+    color: var(--link);
+}
+
+p a:visited,
+.projimg > a:visited {
+    color: var(--link-visited);
+}
+
+/* Text hidden in plain sight: same colour as the page, so it only shows up when
+   someone selects it. */
+.secret-text {
+    color: var(--page-bg);
+}
+
+/* Black line drawings and dark logos on transparent backgrounds would vanish on the
+   dark page, so dark mode turns them light. */
+html.dark .aboutme-icon {
+    filter: invert(0.9);
+}
+
+html.dark .logo-mono-dark {
+    filter: brightness(0) invert(0.9);
+}
+
+/* Images that come in two versions, one for each mode: .only-light shows only in
+   light mode, .only-dark only in dark mode. Used by the Book Exchange hover logo. */
+html.dark .only-light,
+html:not(.dark) .only-dark {
+    display: none;
 }
 
 /* Create a Parallax Effect */
@@ -43,7 +152,7 @@ html {
 }
 
 .black {
-    background-color: #2f2a26;
+    background-color: var(--band-bg);
     opacity: 0.9;
 }
 
@@ -67,7 +176,7 @@ html {
 #hd {
     position: absolute;
     top: 90%;
-    color: #fff;
+    color: var(--band-text);
     font-size: 40px;
     text-align: center;
     font-weight: bold;
@@ -91,11 +200,11 @@ html {
 .link {
     padding: 10px;
     border-style: solid;
-    color: #c9b69a;
+    color: var(--band-border); /* the border takes this colour */
 }
 
 .link a {
-    color: #fff;
+    color: var(--band-text);
     text-transform: uppercase;
     text-decoration: none;
     margin: 10px;
@@ -109,10 +218,10 @@ html {
 }
 
 .link-label {
-    color: #fff;
+    color: var(--band-text);
     text-transform: uppercase;
     margin: 10px;
-    transition: opacity 0.2s ease;
+    transition: opacity 0.2s ease, color 0.6s ease;
 }
 
 .link-tooltip {
@@ -151,10 +260,18 @@ html {
     margin-left: inherit;
     margin-right: inherit;
     max-width: 700px;
-    background-color: #fff;
+    background-color: var(--card-bg);
     border-width: 1px;
     border-style: none;
     min-height: 200px;
+}
+
+/* The Weather ML screenshot is wide and short, so the usual 200px cap leaves it
+   tiny. Let it grow to 240px (about as wide as it can go before it reaches the
+   text), and stop its 210px box from squeezing it back down. */
+.project .projimg img.weather-logo {
+    max-width: 240px;
+    flex-shrink: 0;
 }
 
 img {
@@ -171,7 +288,7 @@ img {
     float: left;
     height: 200px;
     width: 200px;
-    background-color: #fff;
+    background-color: var(--card-bg);
     display: flex;
     justify-content: center;
     align-items: center;
@@ -184,11 +301,21 @@ img {
     margin-left: 50px;
 }
 
+/* An image box that also holds a photo credit: stack the credit under the photo. */
+.projimg-with-credit {
+    flex-direction: column;
+    gap: 6px;
+}
+
+.photo-credit {
+    font-size: 12px;
+}
+
 .projimg-placeholder {
     display: none;
     text-align: center;
     font-style: italic;
-    color: #aaa;
+    color: var(--placeholder);
     font-size: 13px;
     padding: 10px;
     word-break: break-word;
@@ -245,7 +372,7 @@ img {
 }
 
 .projdate {
-    color: #555;
+    color: var(--muted);
 }
 
 .projdesc {
@@ -255,7 +382,7 @@ img {
 }
 
 .projdesc a {
-    color: #555;
+    color: var(--muted);
 }
 
 /* Bullet lists in Experience and Projects cards; links sit on their own line below. */
@@ -270,7 +397,7 @@ img {
 }
 
 .projlinks a {
-    color: #555;
+    color: var(--muted);
 }
 
 /* Inline note, e.g. "[motivation]" in a bullet: a small link-styled button that shows a
@@ -287,7 +414,7 @@ img {
     padding: 0;
     font: inherit;
     font-size: 0.85em;
-    color: #555;
+    color: var(--muted);
     text-decoration: underline;
     cursor: pointer;
 }
@@ -301,8 +428,8 @@ img {
     left: 0; /* site.js centres it over the link and keeps it on screen */
     width: max-content;
     max-width: min(280px, calc(100vw - 16px));
-    background: rgba(0, 0, 0, 0.88);
-    color: #fff;
+    background: var(--note-bg);
+    color: var(--note-text);
     font-size: 12px;
     font-style: normal;
     line-height: 1.4;
@@ -353,7 +480,6 @@ img {
 }
 
 
-
 @media only screen and (min-device-width: 375px) and (max-device-width: 812px) and (-webkit-min-device-pixel-ratio: 3) {
     .bgimg {
         background-attachment: scroll !important;
@@ -375,7 +501,7 @@ img {
     }
 }
 
-@media only screen and (max-width: 863px) {
+@media only screen and (max-width: 900px) {
 
     /* Tighten the header buttons so five of them fit on fewer lines. */
     .content div {

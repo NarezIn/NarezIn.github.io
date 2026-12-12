@@ -1,0 +1,630 @@
+/* theme.css
+   The light/dark toggle button in the top-left corner, and the shows theme.js
+   plays with it:
+     - dark -> light: a one-second badge of a guy in a suit adjusting his tie;
+     - light -> dark: a one-second badge of a guy putting on his pajamas;
+     - in dark mode, a disco ball that drops from the top-right corner and lights
+       up the page while the Projects section is in view. Clicking the ball sends
+       it away and lowers a pull cord; pulling the cord brings it back. Both can
+       be grabbed and dragged about.
+   The colours of each mode live in site.css. */
+
+/* ---------- Toggle button ---------- */
+
+/* Always on top: the highest z-index there is, above even the disco. */
+.theme-toggle {
+    position: fixed;
+    top: 14px;
+    left: 14px;
+    z-index: 2147483647;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    border: 2px solid #c9b69a;
+    border-radius: 50%;
+    background: rgba(47, 42, 38, 0.78);
+    color: #f5e9d3;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.3s ease;
+}
+
+.theme-toggle:hover {
+    transform: scale(1.08) rotate(-10deg);
+}
+
+.theme-toggle:active {
+    transform: scale(0.92);
+}
+
+.theme-toggle:focus-visible {
+    outline: 3px solid #ffe14d;
+    outline-offset: 3px;
+}
+
+html.dark .theme-toggle {
+    box-shadow: 0 0 14px rgba(255, 211, 77, 0.35);
+}
+
+/* The moon shows in light mode (click for dark), the sun in dark mode (click for
+   light). Both sit in the same grid cell and swap with a spin. */
+.theme-icon {
+    grid-area: 1 / 1;
+    width: 22px;
+    height: 22px;
+    transition: opacity 0.35s ease, transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.theme-icon-sun {
+    color: #ffd34d;
+    opacity: 0;
+    transform: rotate(-120deg) scale(0.3);
+}
+
+html.dark .theme-icon-sun {
+    opacity: 1;
+    transform: none;
+}
+
+html.dark .theme-icon-moon {
+    opacity: 0;
+    transform: rotate(120deg) scale(0.3);
+}
+
+@media only screen and (max-width: 600px) {
+    .theme-toggle {
+        top: 10px;
+        left: 10px;
+        width: 40px;
+        height: 40px;
+    }
+}
+
+/* ---------- The badges: tie (dark -> light) and pajamas (light -> dark) ---------- */
+
+/* Centred on screen. The body (glow and drawing) pops in and fades out over
+   one second; the pajama guy's z's live beside it so they can keep flying after
+   it fades. theme.js removes the whole badge when it is done. --badge-glow is
+   the colour of the glow behind the drawing. */
+.theme-badge {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    z-index: 2147483000;
+    width: min(64vw, 280px);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+}
+
+.badge-body {
+    position: relative;
+    animation: badge-pop 1s ease forwards;
+}
+
+/* Warm "lights on" for the tie guy, cool moonlight for the pajama guy. */
+.theme-badge--tie {
+    --badge-glow: 255, 238, 196;
+}
+
+.theme-badge--pajama {
+    --badge-glow: 130, 150, 255;
+}
+
+.badge-body::before {
+    content: '';
+    position: absolute;
+    top: 40%;
+    left: 50%;
+    width: 210%;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(closest-side, rgba(var(--badge-glow), 0.95), rgba(var(--badge-glow), 0.5) 45%, rgba(var(--badge-glow), 0));
+    z-index: -1;
+}
+
+.badge-art {
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 8px 18px rgba(47, 42, 38, 0.35));
+}
+
+@keyframes badge-pop {
+    0% {
+        opacity: 0;
+        transform: scale(0.55) rotate(-8deg);
+    }
+    14% {
+        opacity: 1;
+        transform: scale(1.07) rotate(2deg);
+    }
+    24% {
+        transform: scale(1) rotate(0deg);
+    }
+    82% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(-6%) scale(0.9);
+    }
+}
+
+/* The tie starts crooked; the knot hand pushes the knot up while the other hand
+   tugs the tie straight. All parts share the overlay's one-second timeline. */
+.tg-tie {
+    transform-origin: 100px 80px;
+    animation: tg-tie 1s ease-in-out forwards;
+}
+
+.tg-lift,
+.tg-hand-up {
+    animation: tg-lift 1s ease-in-out forwards;
+}
+
+.tg-hand-low {
+    animation: tg-hand-low 1s ease-in-out forwards;
+}
+
+.tg-sparkle {
+    transform-origin: 127px 76px;
+    transform: scale(0);
+    animation: tg-sparkle 1s ease forwards;
+}
+
+.tg-shine {
+    animation: tg-shine 1s ease forwards;
+}
+
+@keyframes tg-tie {
+    0%,
+    16% {
+        transform: rotate(-10deg);
+    }
+    44% {
+        transform: rotate(4deg);
+    }
+    56% {
+        transform: rotate(-2deg);
+    }
+    66%,
+    100% {
+        transform: rotate(0deg);
+    }
+}
+
+@keyframes tg-lift {
+    0%,
+    16% {
+        transform: translate(-2px, 7px);
+    }
+    44% {
+        transform: translate(1px, -3px);
+    }
+    60%,
+    100% {
+        transform: translate(0, 0);
+    }
+}
+
+@keyframes tg-hand-low {
+    0%,
+    16% {
+        transform: translate(8px, -5px);
+    }
+    44% {
+        transform: translate(-2px, 5px);
+    }
+    60%,
+    100% {
+        transform: translate(0, 0);
+    }
+}
+
+@keyframes tg-sparkle {
+    0%,
+    58% {
+        transform: scale(0) rotate(0deg);
+    }
+    68% {
+        transform: scale(1.2) rotate(45deg);
+    }
+    84%,
+    100% {
+        transform: scale(0) rotate(90deg);
+    }
+}
+
+@keyframes tg-shine {
+    0%,
+    55% {
+        transform: translateX(0);
+    }
+    85%,
+    100% {
+        transform: translateX(280px);
+    }
+}
+
+/* The pajama top lands on his shoulders lifted and hanging open over a white
+   undershirt. Each half pivots at the neck, so as the hands pull it closed it
+   settles down onto the shoulders, then gives a little shake. Every movement
+   stays on the lifted / open side of the resting position, so the undershirt
+   never peeks out along the shoulders. Then the buttons pop on, he yawns and
+   the nightcap pom-pom swings. */
+.pj-half-left {
+    transform-origin: 82px 66px;
+    animation: pj-half-left 1s ease-in-out forwards;
+}
+
+.pj-half-right {
+    transform-origin: 118px 66px;
+    animation: pj-half-right 1s ease-in-out forwards;
+}
+
+.pj-button,
+.pj-yawn {
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+.pj-button {
+    transform: scale(0);
+    animation: pj-button 1s ease forwards;
+}
+
+.pj-b2 {
+    animation-name: pj-button-2;
+}
+
+.pj-b3 {
+    animation-name: pj-button-3;
+}
+
+.pj-yawn {
+    transform: scaleY(0.22);
+    animation: pj-yawn 1s ease-in-out forwards;
+}
+
+.pj-cap {
+    transform-origin: 134px -8px;
+    animation: pj-cap 1s ease-in-out forwards;
+}
+
+.pj-stars {
+    animation: pj-twinkle 0.5s ease-in-out 2 alternate;
+}
+
+/* The z's start at his yawning mouth (near the top of the badge) and stream up
+   and to the right, growing as they go, until they are well outside the badge.
+   Each <span> sets its own size, start delay, end point and sway. */
+.pj-zzz {
+    position: absolute;
+    top: 13%;
+    left: 50%;
+    width: 0;
+    height: 0;
+}
+
+.pj-zzz span {
+    position: absolute;
+    top: 0;
+    left: 0;
+    font-family: 'Cantata One', Georgia, serif;
+    font-size: var(--size);
+    font-weight: bold;
+    line-height: 1;
+    color: #fdf1d6;
+    text-shadow: 0 0 6px rgba(130, 150, 255, 0.95), 0 0 16px rgba(130, 150, 255, 0.6);
+    opacity: 0;
+    animation: pj-fly 0.9s ease-out var(--delay) forwards;
+}
+
+@keyframes pj-half-left {
+    0%,
+    14% {
+        transform: translateY(-5px) rotate(13deg);
+    }
+    40% {
+        transform: translateY(0) rotate(0deg);
+    }
+    48% {
+        transform: translateY(-2px) rotate(3.5deg);
+    }
+    56% {
+        transform: translateY(0) rotate(0deg);
+    }
+    62% {
+        transform: translateY(-1px) rotate(1.2deg);
+    }
+    68%,
+    100% {
+        transform: translateY(0) rotate(0deg);
+    }
+}
+
+@keyframes pj-half-right {
+    0%,
+    14% {
+        transform: translateY(-5px) rotate(-13deg);
+    }
+    40% {
+        transform: translateY(0) rotate(0deg);
+    }
+    48% {
+        transform: translateY(-2px) rotate(-3.5deg);
+    }
+    56% {
+        transform: translateY(0) rotate(0deg);
+    }
+    62% {
+        transform: translateY(-1px) rotate(-1.2deg);
+    }
+    68%,
+    100% {
+        transform: translateY(0) rotate(0deg);
+    }
+}
+
+@keyframes pj-button {
+    0%,
+    46% {
+        transform: scale(0);
+    }
+    53% {
+        transform: scale(1.35);
+    }
+    58%,
+    100% {
+        transform: scale(1);
+    }
+}
+
+@keyframes pj-button-2 {
+    0%,
+    52% {
+        transform: scale(0);
+    }
+    59% {
+        transform: scale(1.35);
+    }
+    64%,
+    100% {
+        transform: scale(1);
+    }
+}
+
+@keyframes pj-button-3 {
+    0%,
+    58% {
+        transform: scale(0);
+    }
+    65% {
+        transform: scale(1.35);
+    }
+    70%,
+    100% {
+        transform: scale(1);
+    }
+}
+
+@keyframes pj-yawn {
+    0%,
+    22% {
+        transform: scaleY(0.22);
+    }
+    36% {
+        transform: scale(0.9, 1.05);
+    }
+    66% {
+        transform: scale(0.95, 0.9);
+    }
+    82%,
+    100% {
+        transform: scaleY(0.22);
+    }
+}
+
+@keyframes pj-cap {
+    0% {
+        transform: rotate(10deg);
+    }
+    30% {
+        transform: rotate(-6deg);
+    }
+    55% {
+        transform: rotate(3deg);
+    }
+    75%,
+    100% {
+        transform: rotate(0deg);
+    }
+}
+
+@keyframes pj-twinkle {
+    from {
+        opacity: 1;
+    }
+    to {
+        opacity: 0.35;
+    }
+}
+
+@keyframes pj-fly {
+    0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.4);
+    }
+    15% {
+        opacity: 1;
+    }
+    50% {
+        transform: translate(calc(-50% + var(--x) * 0.4 + var(--wave)), calc(-50% + var(--y) * 0.45)) scale(0.9) rotate(-10deg);
+    }
+    75% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(1.25) rotate(8deg);
+    }
+}
+
+/* ---------- Dark mode, down at Projects: the disco ---------- */
+
+/* The ball and its cable. theme.js moves them every frame: the drop, the swing
+   and, when the visitor scrolls back up above Projects, the hoist away. */
+.disco-rig {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    z-index: 2147483000;
+    pointer-events: none;
+    transform-origin: 0 0;
+}
+
+.disco-cable {
+    position: absolute;
+    top: 0;
+    left: -1px;
+    width: 2px;
+    height: 0;
+    background: linear-gradient(#6f6f78, #b9b9c2);
+}
+
+/* The ball is a button (the rig itself lets clicks through). Click it to send
+   it away, or grab it and drag it about. theme.js sets its position every frame. */
+.disco-ball-button {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: block;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    cursor: grab;
+    pointer-events: auto;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.disco-ball-button.is-dragging {
+    cursor: grabbing;
+}
+
+.disco-ball-button:disabled {
+    cursor: default;
+}
+
+.disco-ball-button:focus-visible {
+    outline: 3px solid #ffe14d;
+    outline-offset: 2px;
+}
+
+.disco-ball {
+    display: block;
+    transition: filter 0.2s ease;
+}
+
+.disco-ball-button:hover:not(:disabled) .disco-ball {
+    filter: brightness(1.2);
+}
+
+/* Beams, reflected spots and colour washes. Screen blending adds light to the
+   page the way a real spotlight does: dark areas glow, nothing gets darker. It
+   sits above the ball so the beams look like they come out of it. */
+.disco-lights {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2147483001;
+    pointer-events: none;
+    mix-blend-mode: screen;
+}
+
+/* The pull cord that hangs where the ball was after it has been sent away: a
+   thin cord with a little mirror-ball bead, hanging from the same spot as the
+   ball's cable. theme.js moves it every frame (the drop, the sway, drags and
+   pulls) by setting the button's left, height and rotation, the line's height
+   and the bead's top. The line starts above the top of the screen, so the cord
+   never shows its upper end, however far it is pulled. */
+.disco-cord {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 2147483000;
+    width: 32px;
+    height: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    overflow: visible;
+    cursor: grab;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+    transform-origin: 50% 0;
+}
+
+.disco-cord.is-dragging {
+    cursor: grabbing;
+}
+
+.disco-cord:disabled {
+    cursor: default;
+}
+
+.disco-cord:focus-visible {
+    outline: none;
+}
+
+.disco-cord:focus-visible .disco-cord-bead {
+    outline: 3px solid #ffe14d;
+    outline-offset: 3px;
+}
+
+.disco-cord-line {
+    position: absolute;
+    top: -30px;
+    left: 50%;
+    width: 2px;
+    height: 0;
+    margin-left: -1px;
+    background: linear-gradient(#6f6f78, #b9b9c2);
+}
+
+.disco-cord-bead {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 16px;
+    height: 16px;
+    margin-left: -8px;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.95) 0 14%, rgba(255, 255, 255, 0) 15%),
+        repeating-conic-gradient(#e4e4ec 0 25%, #85858f 0 50%) 0 0 / 5px 5px;
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.45), inset -2px -3px 5px rgba(0, 0, 0, 0.45);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.disco-cord:hover:not(:disabled) .disco-cord-bead,
+.disco-cord.is-dragging .disco-cord-bead {
+    transform: scale(1.2);
+}
+
+/* Dragged down far enough: let go to pull. */
+.disco-cord.is-ready .disco-cord-bead {
+    box-shadow: 0 0 14px 5px rgba(255, 225, 77, 0.75), inset -2px -3px 5px rgba(0, 0, 0, 0.45);
+}
